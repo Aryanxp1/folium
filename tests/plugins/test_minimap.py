@@ -87,3 +87,29 @@ def test_minimap_keeps_tile_layer_of_map():
 
     assert out.count(f"var {tile_layer.get_name()} = ") == 1
     assert f"new L.Control.MiniMap({minimap.get_name()}_tile_layer," in out
+
+
+def test_minimap_tile_layer_color_filter():
+    m = folium.Map(tiles=None)
+    tile_layer = plugins.TileLayerColorFilter("invert:100%")
+    plugins.MiniMap(tile_layer=tile_layer).add_to(m)
+
+    out = m.get_root().render()
+    norm = normalize(out)
+
+    assert "leaflet-tilelayer-colorfilter-global.min.js" in out
+    assert out.index("leaflet@1.9.4/dist/leaflet.js") < out.index(
+        "leaflet-tilelayer-colorfilter-global.min.js"
+    )
+    assert '"colorFilter": [' in norm
+    assert '"invert:100%"' in norm
+
+
+def test_minimap_shared_tile_layer_color_filter_loads_once():
+    m = folium.Map(tiles=None)
+    tile_layer = plugins.TileLayerColorFilter("invert:100%").add_to(m)
+    plugins.MiniMap(tile_layer=tile_layer).add_to(m)
+
+    out = m.get_root().render()
+
+    assert out.count("leaflet-tilelayer-colorfilter-global.min.js") == 1

@@ -6,7 +6,12 @@ from branca.element import MacroElement
 from folium.elements import JSCSSMixin
 from folium.raster_layers import TileLayer, include_tile_headers
 from folium.template import Template
-from folium.utilities import TypeJsonValue, TypePosition, remove_empty
+from folium.utilities import (
+    TypeJsonValue,
+    TypePosition,
+    get_and_assert_figure_root,
+    remove_empty,
+)
 
 
 class MiniMap(JSCSSMixin, MacroElement):
@@ -137,4 +142,6 @@ class MiniMap(JSCSSMixin, MacroElement):
 
     def render(self, **kwargs: Any) -> None:  # type: ignore[override]
         include_tile_headers(self, self.tile_layer.options)
+        if isinstance(self.tile_layer, JSCSSMixin):
+            self.tile_layer._add_links_to_header(get_and_assert_figure_root(self))
         super().render(**kwargs)
