@@ -279,14 +279,18 @@ class MethodCall(MacroElement):
         {% endmacro %}
     """)
 
-    target: str
+    _target: MacroElement
     method: str
     args: tuple[Any, ...]
     kwargs: dict[str, Any]
 
     def __init__(self, target: MacroElement, method: str, *args: Any, **kwargs: Any):
         super().__init__()
-        self.target = target.get_name()
+        self._target = target
         self.method = camelize(method)
         self.args = args
         self.kwargs = kwargs
+
+    @property
+    def target(self) -> str:
+        return self._target.get_name()

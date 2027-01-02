@@ -4,6 +4,8 @@ Test GeoMan
 
 """
 
+import re
+
 import pytest
 
 import folium
@@ -72,3 +74,20 @@ def test_geoman_set_path_options_with_modifier():
         );
     """).render(this=geoman)
     assert _render_method_call(geoman) == normalize(expected)
+
+
+def test_geoman_method_calls_in_dual_map():
+    m = plugins.DualMap()
+    geoman = plugins.GeoMan()
+    geoman.enable_draw("Polygon")
+    geoman.set_path_options(color="red")
+    geoman.add_to(m)
+
+    out = m.get_root().render()
+    names = re.findall(r"var (geo_man_[0-9a-f]+) = ", out)
+
+    assert len(names) == 2
+    assert len(set(names)) == 2
+    for name in names:
+        assert f"{name}.enableDraw(" in out
+        assert f"{name}.setPathOptions(" in out
